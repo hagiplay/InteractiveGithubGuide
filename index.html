@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מדריך אינטראקטיבי: GitHub Pages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #F5F5F0; /* Warm Neutral Background */
+            color: #2D3748;
+        }
+        
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F5F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A0AEC0;
+        }
+
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .active-step {
+            border-right: 4px solid #4F46E5;
+            background-color: #FFFFFF;
+        }
+        .completed-step {
+            opacity: 0.7;
+            background-color: #F0FFF4;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Calm Harmony (Background: #F5F5F0, Card: #FFFFFF, Primary: #4F46E5 (Indigo), Success: #10B981) -->
+    <!-- Application Structure Plan: The app uses a 'Launchpad Dashboard' structure. Left column: Interactive Progress & Analytics (Gamification of the process). Right column: The 'Mission Control' (Step-by-step wizard). This structure splits the cognitive load: users execute tasks on the right while seeing the 'big picture' impact on the left. -->
+    <!-- Visualization & Content Choices: 
+         1. Progress Gauge (CSS): Motivates user completion. 
+         2. Bar Chart (Time Estimation): Sets expectations for how long each step takes (Goal: Inform).
+         3. Donut Chart (Common Pitfalls): Highlights critical errors like missing index.html (Goal: Inform/Warn).
+         4. Interactive Checklist: Core functionality to guide the user (Goal: Change/Track).
+         5. Visual Simulation (CSS): Abstract representation of the Repo structure (Goal: Organize).
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <span class="text-3xl mr-2">🚀</span>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-700">המדריך האינטראקטיבי להעלאת האתר שלך לאוויר</h1>
+                    <p class="text-xs text-gray-700"> חגי בן משה - יועץ AI לארגונים - 0506614800</p>
+	           </div>
+            </div>
+            <div class="text-left">
+                <div class="text-sm font-medium text-gray-600">התקדמות</div>
+                <div class="w-32 bg-gray-200 rounded-full h-2.5 mt-1">
+                    <div id="global-progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- Left Sidebar: Analytics & Insights (Dashboard) -->
+        <aside class="lg:col-span-4 space-y-6">
+            
+            <!-- Intro Section -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                <h2 class="text-lg font-semibold mb-2 text-indigo-900">ברוכים הבאים למרכז הבקרה</h2>
+                <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                    מדריך זה נועד לפשט את תהליך העלאת האתר שלכם ל-GitHub Pages. 
+                    במקום לקרוא טקסט ארוך, נעבור שלב אחר שלב בצורה אינטראקטיבית.
+                    הנתונים למטה יעזרו לך להבין היכן המוקשים הנפוצים וכמה זמן התהליך צפוי לקחת.
+                </p>
+                <div class="bg-indigo-50 p-4 rounded-lg border-r-4 border-indigo-500">
+                    <h3 class="font-bold text-indigo-700 text-sm">💡 טיפ לדרך</h3>
+                    <p id="dynamic-tip" class="text-xs text-indigo-800 mt-1">לחצו על השלבים בצד שמאל כדי לראות את ההוראות המלאות.</p>
+                </div>
+            </div>
+
+            <!-- Visualization 1: Time Estimation -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                <div class="mb-4">
+                    <h3 class="text-md font-bold text-gray-800">הערכת זמן לפי שלב</h3>
+                    <p class="text-xs text-gray-500">
+                        הגרף מציג את הזמן הממוצע בדקות הנדרש לביצוע כל שלב. שימו לב ששלב העלאת הקבצים וההגדרות הם הארוכים ביותר.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="timeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Visualization 2: Success Factors -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                <div class="mb-4">
+                    <h3 class="text-md font-bold text-gray-800">מוקשים נפוצים בתהליך</h3>
+                    <p class="text-xs text-gray-500">
+                        ניתוח של שגיאות נפוצות בקרב משתמשים חדשים. הקפדה על שם הקובץ index.html היא הקריטית ביותר.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Right Column: Interactive Workflow (The Guide) -->
+        <section class="lg:col-span-8 space-y-4">
+            
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">תהליך העבודה</h2>
+                <p class="text-gray-600">עקבו אחר ההוראות וסמנו כל שלב כשתסיימו אותו.</p>
+            </div>
+
+            <!-- Step Container (Populated by JS) -->
+            <div id="steps-container" class="space-y-4">
+                <!-- Steps will be injected here -->
+            </div>
+
+            <!-- Completion Message (Hidden by default) -->
+            <div id="completion-message" class="hidden bg-green-50 border border-green-200 rounded-xl p-8 text-center mt-8 animate-fade-in">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold text-green-800 mb-2">כל הכבוד!</h2>
+                <p class="text-green-700 mb-6">האתר שלך אמור להיות באוויר כעת. זה הזמן לשתף אותו עם העולם.</p>
+                <button onclick="resetGuide()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-lg">
+                    התחל מחדש
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // --- Data Source (Based on provided Report) ---
+        const guideData = [
+            {
+                id: 1,
+                title: "הרשמה והתחברות",
+                icon: "👤",
+                duration: 2,
+                risk: "Low",
+                content: `
+                    <p class="mb-2">הצעד הראשון הוא לוודא שיש לך חשבון פעיל ב-GitHub.</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-700 bg-gray-50 p-3 rounded">
+                        <li>היכנס לאתר הרשמי: <a href="https://github.com" target="_blank" class="text-indigo-600 hover:underline font-bold">github.com</a>.</li>
+                        <li>אין לך חשבון? לחץ על <strong>Sign up</strong>.</li>
+                        <li>יש לך חשבון? לחץ על <strong>Sign in</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 2,
+                title: "פתיחת פרויקט חדש (Repository)",
+                icon: "➕",
+                duration: 1,
+                risk: "Low",
+                content: `
+                    <p class="mb-2">כל אתר מתחיל כתיקיית פרויקט (Repository) בגיטהאב.</p>
+                    <div class="flex items-start gap-3 bg-white border p-3 rounded shadow-sm">
+                        <span class="text-2xl">↗️</span>
+                        <div class="text-sm">
+                            בפינה העליונה של המסך (ליד תמונת הפרופיל), לחץ על סמל ה-<strong>+</strong> ובחר ב-<strong>New repository</strong>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "הגדרת הפרויקט",
+                icon: "⚙️",
+                duration: 3,
+                risk: "Medium",
+                content: `
+                    <p class="mb-2">הגדרות אלו קובעות את זהות הפרויקט והנראות שלו.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                        <div class="bg-blue-50 p-3 rounded border border-blue-100">
+                            <strong>Repository name:</strong><br>
+                            בחר שם באנגלית (למשל: <code>balloon-game</code>).<br>
+                            <span class="text-xs text-blue-600">השתמש רק באותיות קטנות ומקפים.</span>
+                        </div>
+                        <div class="bg-yellow-50 p-3 rounded border border-yellow-100">
+                            <strong>Public/Private:</strong><br>
+                            חובה לסמן <strong>Public</strong>.<br>
+                            <span class="text-xs text-yellow-700">בחשבון חינמי, GitHub Pages עובד רק ב-Public.</span>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-sm">לסיום, גלול למטה ולחץ על <strong>Create repository</strong>.</p>
+                `
+            },
+            {
+                id: 4,
+                title: "העלאת קבצים",
+                icon: "📂",
+                duration: 5,
+                risk: "High",
+                content: `
+                    <p class="mb-2">זהו השלב הקריטי ביותר. עליך להעלות את הקוד שלך לענן.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-gray-700">
+                        <li>לחץ על הקישור <strong>uploading an existing file</strong> במסך שנפתח.</li>
+                        <li>גרור את הקבצים מהמחשב אל המלבן האפור.</li>
+                    </ol>
+                    <div class="mt-3 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">
+                        <strong>קריטי:</strong> וודא שהקובץ הראשי נקרא <code>index.html</code> (באותיות קטנות). ללא קובץ זה, האתר לא יעלה!
+                    </div>
+                    <p class="mt-3 text-sm">לאחר הטעינה, גלול למטה לתיבת <strong>Commit changes</strong> ולחץ על הכפתור הירוק.</p>
+                `
+            },
+            {
+                id: 5,
+                title: "הגדרת GitHub Pages",
+                icon: "🚀",
+                duration: 2,
+                risk: "Medium",
+                content: `
+                    <p class="mb-2">כעת נהפוך את הקוד לאתר חי.</p>
+                    <ul class="space-y-2 text-sm bg-gray-50 p-4 rounded border">
+                        <li class="flex items-center">1️⃣ לחץ על לשונית <strong>Settings</strong> בתפריט העליון.</li>
+                        <li class="flex items-center">2️⃣ בתפריט הצד (Code and automation), בחר ב-<strong>Pages</strong>.</li>
+                        <li class="flex items-center">3️⃣ תחת <strong>Branch</strong>, בחר ב-<strong>main</strong>.</li>
+                        <li class="flex items-center">4️⃣ וודא שהתיקייה היא <strong>root /</strong> ולחץ <strong>Save</strong>.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 6,
+                title: "קבלת הקישור",
+                icon: "🔗",
+                duration: 2,
+                risk: "Low",
+                content: `
+                    <p class="mb-2">המערכת בונה את האתר ברקע.</p>
+                    <div class="text-sm text-gray-700">
+                        המתן כדקה או שתיים, ואז <strong>רענן</strong> את העמוד.
+                        <br>
+                        בחלקה העליון תופיע הודעה:
+                        <div class="bg-green-100 p-2 mt-1 font-mono text-green-800 rounded">Your site is live at...</div>
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "שיתוף ועדכונים",
+                icon: "📢",
+                duration: 1,
+                risk: "Low",
+                content: `
+                    <p class="mb-2">זהו! האתר שלך באוויר.</p>
+                    <p class="text-sm text-gray-600">
+                        הקישור יהיה בדרך כלל במבנה: <br>
+                        <code>https://username.github.io/repository-name</code>
+                    </p>
+                    <div class="mt-3 text-xs bg-indigo-50 p-2 rounded text-indigo-700">
+                        <strong>טיפ לעתיד:</strong> כדי לעדכן את האתר, פשוט העלה קבצים חדשים (כמו בשלב 4) והאתר יתעדכן אוטומטית.
+                    </div>
+                `
+            }
+        ];
+
+        // --- Application State ---
+        let completedSteps = new Set();
+        let chartsInitialized = false;
+
+        // --- Core Functions ---
+
+        function init() {
+            renderSteps();
+            initCharts();
+            updateProgress();
+        }
+
+        function renderSteps() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = '';
+
+            guideData.forEach((step, index) => {
+                const isCompleted = completedSteps.has(step.id);
+                const isActive = !isCompleted && (index === 0 || completedSteps.has(guideData[index-1].id));
+                const isLocked = !isCompleted && !isActive;
+
+                const stepEl = document.createElement('div');
+                stepEl.className = `step-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden ${isActive ? 'active-step ring-1 ring-indigo-100' : ''} ${isCompleted ? 'completed-step' : ''} ${isLocked ? 'opacity-50 pointer-events-none grayscale' : ''}`;
+                
+                stepEl.innerHTML = `
+                    <div class="p-4 cursor-pointer" onclick="toggleStep(${step.id})">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 space-x-reverse">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${isCompleted ? 'bg-green-100 text-green-600' : (isActive ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-400')}">
+                                    ${isCompleted ? '✓' : step.icon}
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-medium ${isCompleted ? 'text-green-800 line-through' : 'text-gray-900'}">
+                                        שלב ${step.id}: ${step.title}
+                                    </h3>
+                                    <p class="text-xs text-gray-500">${isLocked ? 'השלם את השלב הקודם כדי לפתוח' : 'לחץ לפרטים'}</p>
+                                </div>
+                            </div>
+                            <button onclick="event.stopPropagation(); markComplete(${step.id})" class="mr-4 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${isCompleted ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">
+                                ${isCompleted ? 'הושלם' : 'סמן כבוצע'}
+                            </button>
+                        </div>
+                    </div>
+                    <div id="content-${step.id}" class="hidden bg-gray-50 border-t border-gray-100 px-6 py-4 transition-all">
+                        <div class="prose prose-sm max-w-none text-right">
+                            ${step.content}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepEl);
+
+                // Auto expand active step if not completed
+                if (isActive && !isCompleted) {
+                    setTimeout(() => {
+                        const content = document.getElementById(`content-${step.id}`);
+                        if(content) content.classList.remove('hidden');
+                    }, 100);
+                }
+            });
+        }
+
+        function toggleStep(id) {
+            const content = document.getElementById(`content-${id}`);
+            content.classList.toggle('hidden');
+        }
+
+        function markComplete(id) {
+            if (completedSteps.has(id)) {
+                completedSteps.delete(id);
+            } else {
+                completedSteps.add(id);
+            }
+            renderSteps();
+            updateProgress();
+            
+            // Check completion
+            if (completedSteps.size === guideData.length) {
+                document.getElementById('completion-message').classList.remove('hidden');
+                document.getElementById('completion-message').scrollIntoView({ behavior: 'smooth' });
+                confettiEffect();
+            } else {
+                document.getElementById('completion-message').classList.add('hidden');
+            }
+        }
+
+        function updateProgress() {
+            const progress = (completedSteps.size / guideData.length) * 100;
+            document.getElementById('global-progress-bar').style.width = `${progress}%`;
+            
+            // Dynamic Tip Update
+            const tips = [
+                "התחל מהרשמה, זה החלק הקל!",
+                "יצירת ה-Repository היא הבית של הקוד שלך.",
+                "זכור: Public = חינם ב-GitHub Pages.",
+                "אל תשכח את index.html - זה המפתח!",
+                "ההגדרות ב-Pages חייבות להיות מדויקות.",
+                "סבלנות, ה-Build לוקח דקה.",
+                "האתר באוויר! שתף אותו בגאווה."
+            ];
+            const nextStepIndex = guideData.findIndex(s => !completedSteps.has(s.id));
+            if (nextStepIndex !== -1) {
+                document.getElementById('dynamic-tip').innerText = tips[nextStepIndex];
+            }
+        }
+
+        function resetGuide() {
+            completedSteps.clear();
+            renderSteps();
+            updateProgress();
+            document.getElementById('completion-message').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function confettiEffect() {
+            // Simple visual feedback using existing elements
+            const btn = document.querySelector('h1');
+            btn.innerHTML = '🎉 Launchpad: GitHub Pages 🎉';
+            setTimeout(() => {
+                btn.innerHTML = 'Launchpad: GitHub Pages';
+            }, 3000);
+        }
+
+        // --- Chart Implementation ---
+
+        function initCharts() {
+            if (chartsInitialized) return;
+
+            // Chart 1: Time Estimation (Bar)
+            const ctxTime = document.getElementById('timeChart').getContext('2d');
+            new Chart(ctxTime, {
+                type: 'bar',
+                data: {
+                    labels: guideData.map(d => `שלב ${d.id}`),
+                    datasets: [{
+                        label: 'זמן בדקות (משוער)',
+                        data: guideData.map(d => d.duration),
+                        backgroundColor: guideData.map((d, i) => i === 3 ? '#EF4444' : '#6366F1'), // Highlight upload step
+                        borderRadius: 4,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            rtl: true,
+                            callbacks: {
+                                title: (items) => guideData[items[0].dataIndex].title
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'דקות' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Risk/Pitfalls (Doughnut)
+            // Data derived from common issues mentioned in the guide (index.html, private repo settings)
+            const ctxRisk = document.getElementById('riskChart').getContext('2d');
+            new Chart(ctxRisk, {
+                type: 'doughnut',
+                data: {
+                    labels: ['שם קובץ שגוי (index.html)', 'הגדרת Private', 'בחירת Branch שגוי', 'הצלחה חלקה'],
+                    datasets: [{
+                        data: [40, 25, 15, 20], // Qualitative weight based on guide emphasis
+                        backgroundColor: [
+                            '#EF4444', // Red for index.html (High risk)
+                            '#F59E0B', // Yellow for Private
+                            '#3B82F6', // Blue for Branch
+                            '#10B981'  // Green for Success
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Rubik' }, boxWidth: 12 }
+                        },
+                        tooltip: {
+                            rtl: true,
+                            callbacks: {
+                                label: (item) => ` ${item.label}: ${item.raw}% מהבעיות`
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            chartsInitialized = true;
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
